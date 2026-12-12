@@ -1,18 +1,39 @@
 {
   "manifest_version": 3,
-  "name": "Academic Finder IA",
-  "description": "Buscador academico con citas, exportacion, resumen IA y panel lateral.",
-  "version": "1.0.0",
-  "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
-  "host_permissions": ["<all_urls>"],
-  "action": {
-    "default_title": "Academic Finder IA",
-    "default_popup": "popup.html"
-  },
-  "side_panel": {
-    "default_path": "sidepanel.html"
-  },
-  "background": {
-    "service_worker": "src/background.js"
+  "name": "Academic Finder IA · Profe de antecedentes",
+  "short_name": "Academic Finder",
+  "description": "Pega o selecciona un texto y encuentra antecedentes académicos confiables del Perú y del mundo, con un profe que te sugiere temas.",
+  "version": "3.0.0",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "sidePanel", "contextMenus", "activeTab", "scripting"],
+  "optional_host_permissions": ["<all_urls>"],
+  "host_permissions": [
+    "https://api.openalex.org/*",
+    "https://api.crossref.org/*",
+    "https://api.semanticscholar.org/*",
+    "https://doaj.org/*",
+    "https://www.ebi.ac.uk/*",
+    "https://eutils.ncbi.nlm.nih.gov/*",
+    "https://export.arxiv.org/*",
+    "https://api.datacite.org/*",
+    "https://zenodo.org/*",
+    "https://alicia.concytec.gob.pe/*",
+    "https://buscador.lareferencia.info/*",
+    "https://api.openaire.eu/*",
+    "https://api.openverse.org/*",
+    "https://commons.wikimedia.org/*",
+    "https://docs.google.com/*",
+    "https://api.groq.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://openrouter.ai/*",
+    "http://localhost:11434/*",
+    "http://127.0.0.1:11434/*"
+  ],
+  "action": { "default_title": "Academic Finder IA (abre el panel lateral)" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "background": { "service_worker": "src/background.js" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+A" }, "description": "Abrir Academic Finder" }
   }
 }
