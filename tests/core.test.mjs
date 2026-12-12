@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { extractKeywords, findDoi } from "../src/core/keywords.js";
+import { apaAuthor, apa, ficha } from "../src/core/cite.js";
+import { enrich } from "../src/core/trust.js";
+import { applyFilters } from "../src/core/search.js";
+import { makeDoc } from "../src/connectors/base.js";
+
+const text = `La anemia infantil en el Perú continúa siendo un problema de salud pública. En las zonas rurales de Puno y Huancavelica la anemia infantil supera el 60 %. El objetivo de esta investigación es analizar los factores asociados a la anemia infantil en niños menores de tres años, considerando la lactancia materna, el consumo de hierro y el nivel educativo de la madre.`;
+const k = extractKeywords(text);
+console.log("keywords:", k.keywords.map(x => x.term).join(", "));
+console.log("phrases:", k.phrases.map(x => x.term).join(" | "));
+assert.ok(k.keywords.some(x => x.term === "anemia"));
+assert.ok(k.phrases.some(x => x.term.includes("anemia infantil")));
+assert.equal(findDoi("ver https://doi.org/10.1016/j.ejca.2020.01.002."), "10.1016/j.ejca.2020.01.002");
+assert.equal(apaAuthor("Gómez Guizado, Guillermo Luis"), "Gómez Guizado, G. L.");
+assert.equal(apaAuthor("Gustavo Francisco Gonzales Rengifo"), "Gonzales Rengifo, G. F.");
+assert.equal(apaAuthor("Jane Smith"), "Smith, J.");
+const doc = enrich(makeDoc({ id: "x", source: "ALICIA (CONCYTEC)", title: "Anemia en gestantes", authors: ["Pérez, Ana"], year: 2021, type: "thesis-bachelor", institutions: ["Universidad Nacional del Altiplano"], countries: ["PE"], abstract: "El objetivo fue determinar la prevalencia de anemia. Se aplicó un diseño transversal con 120 gestantes. Los resultados mostraron 35 % de anemia. Se concluye que la anemia es frecuente." }));
+assert.equal(doc.scope, "pe");
+assert.equal(doc.trust, "media");
+console.log("APA:", apa(doc));
+console.log("ficha:", ficha(doc));
+const art = enrich(makeDoc({ id: "y", source: "Crossref", title: "Iron deficiency in children", venue: "The Lancet", doi: "https://doi.org/10.1/ABC", year: 2020, type: "article" }));
+assert.equal(art.trust, "alta"); assert.equal(art.scope, "intl"); assert.equal(art.doi, "10.1/abc");
+const filtered = applyFilters([doc, art], { text: "gestantes", scope: "all", trust: "all", types: [], source: "all" });
+assert.equal(filtered.length, 1);
+assert.equal(applyFilters([doc, art], { text: '"iron deficiency"', scope: "all", trust: "all", types: [], source: "all" }).length, 1);
+console.log("OK");
